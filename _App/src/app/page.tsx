@@ -11,6 +11,7 @@ import { Post, PostPromptSource, PostSearchRow } from '@/types';
 import NsfwWarningModal from '@/components/NsfwWarningModal';
 import AffiliateBanner from '@/components/AffiliateBanner';
 import CommentSection from '@/components/CommentSection';
+import PostDetailImage from '@/components/PostDetailImage';
 import { createPortal } from 'react-dom';
 
 function ModalPortal({ children }: { children: React.ReactNode }) {
@@ -427,16 +428,6 @@ export default function Home() {
     });
   };
 
-  // Helper for generating correct thumbnail string
-  const getValidImageUrl = (url: string | null) => {
-    if (!url) return '/placeholder.png';
-    if (url.includes('imagine-public.x.ai')) {
-      if (url.endsWith('_thumbnail.jpg') || url.endsWith('.png') || url.endsWith('.jpg')) return url;
-      return url.replace(/(\.mp4|\.png|\.jpg)$/, '') + '_thumbnail.jpg';
-    }
-    return url;
-  };
-
   return (
     <div className="min-h-screen bg-[#1a1a1a] text-gray-100 font-sans">
       {/* Simple Title Bar (Monsnode style: Blue/Solid) */}
@@ -795,20 +786,11 @@ export default function Home() {
                       onError={() => setVideoError(true)}
                     />
                   ) : (
-                    <img
-                      key={`modal-img-${activePromptPost.id}`}
-                      src={activePromptPost.image_url ? activePromptPost.image_url.replace('_thumbnail.jpg', '.jpg') : getValidImageUrl(activePromptPost.image_url)}
+                    <PostDetailImage
+                      key={activePromptPost.id}
+                      postUrl={activePromptPost.url}
+                      imageUrl={activePromptPost.image_url}
                       alt={description || currentPrompt || 'Grok generation image'}
-                      className="w-full h-full object-contain max-h-[42vh] lg:max-h-[94vh]"
-                      onError={(e) => {
-                        const displayImage = getValidImageUrl(activePromptPost.image_url);
-                        const target = e.currentTarget;
-                        if (target.src.endsWith('.jpg') && !target.src.includes('_thumbnail')) {
-                          target.src = target.src.replace('.jpg', '.png');
-                        } else if (target.src !== displayImage) {
-                          target.src = displayImage;
-                        }
-                      }}
                     />
                   )}
                 </div>
