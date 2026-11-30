@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Post } from '@/types';
 import { MousePointer2, ExternalLink, Eye, Info, Play, Trash2, Share2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { buildGrokOriginalImageCandidate } from '@/lib/grokMedia';
 
 interface VideoCardProps {
     post: Post;
@@ -42,8 +43,10 @@ export default function VideoCard({ post, compact = false, overlayStyle = false,
 
     const displayImageUrl = getValidImageUrl(post.image_url);
     const isVideo = Boolean(post.video_url?.toLowerCase().includes('.mp4'));
+    const originalImageUrl = isVideo ? null : buildGrokOriginalImageCandidate(displayImageUrl, post.url);
     const fetchedPrompt = post.prompt_fetch_status === 'fetched' ? post.prompt : null;
     const displayText = post.description || fetchedPrompt;
+    const [failedOriginalUrl, setFailedOriginalUrl] = useState<string | null>(null);
     const [imageError, setImageError] = useState(false);
     const [videoError, setVideoError] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
@@ -104,12 +107,17 @@ export default function VideoCard({ post, compact = false, overlayStyle = false,
                 {/* Thumbnail Image */}
                 {!imageError ? (
                     <img
-                        src={displayImageUrl}
+                        src={originalImageUrl && originalImageUrl !== failedOriginalUrl ? originalImageUrl : displayImageUrl}
                         alt={displayText || 'Grok generation'}
                         referrerPolicy="no-referrer"
                         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${isHovered && post.video_url && !videoError ? 'opacity-0' : 'opacity-100'}`}
                         onError={(e) => {
                             const target = e.currentTarget;
+                            if (originalImageUrl && target.getAttribute('src') === originalImageUrl) {
+                                setFailedOriginalUrl(originalImageUrl);
+                                return;
+                            }
+
                             const currentSrc = target.src;
 
                             if (currentSrc.includes('_thumbnail.jpg')) {

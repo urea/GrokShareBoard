@@ -68,6 +68,14 @@ export function buildGrokPublicVideoUrl(postId: string) {
   return `https://imagine-public.x.ai/imagine-public/share-videos/${postId}.mp4`;
 }
 
+const GENERATED_IMAGE_PREVIEW_URL = /^(https:\/\/assets\.(?:grok\.com|grokusercontent\.com)\/users\/[a-f0-9-]{36}\/generated\/([a-f0-9-]{36})\/)preview_image\.jpg([?#].*)?$/i;
+
+export function buildGrokOriginalImageCandidate(thumbnailUrl: string, postUrl: string) {
+  const preview = thumbnailUrl.match(GENERATED_IMAGE_PREVIEW_URL);
+  if (!preview || preview[2].toLowerCase() !== extractGrokPostId(postUrl)) return null;
+  return `${preview[1]}image.jpg${preview[3] ?? ''}`;
+}
+
 export function buildGrokImageProxyUrl(postId: string, cacheBust = false) {
   const base = `https://grok.com/imagine/post/${postId}/image?v=3`;
   return cacheBust ? `${base}&t=${Date.now()}` : base;
